@@ -12,11 +12,8 @@ Environnement::Environnement() {
 
 void Environnement::genererCarte() {
     unsigned int longueur = 7, hauteur = 5;
-    m_carte = Grille<TypeCase>(Vecteur2(0, 0), Vecteur2(longueur-1, hauteur-1), TypeCase::LIBRE);
-    m_carte.ecrireCases(Vecteur2(0, 0), Vecteur2(longueur-1, 0), TypeCase::MUR);
-    m_carte.ecrireCases(Vecteur2(0, hauteur-1), Vecteur2(longueur-1, hauteur-1), TypeCase::MUR);
-    m_carte.ecrireCases(Vecteur2(0, 1), Vecteur2(0, hauteur-2), TypeCase::MUR);
-    m_carte.ecrireCases(Vecteur2(longueur-1, 1), Vecteur2(longueur-1, hauteur-2), TypeCase::MUR);
+    m_carte = Grille<TypeCase>(Vecteur2(0, 0), Vecteur2(longueur-1, hauteur-1), TypeCase::MUR);
+    m_carte.ecrireCases(Vecteur2(1, 1), Vecteur2(longueur-2, hauteur-2), TypeCase::LIBRE);
     m_carte.ecrireCase(Vecteur2(2, 2), TypeCase::MUR);
     m_carte.ecrireCase(Vecteur2(4, 3), TypeCase::MUR);
 }
@@ -49,4 +46,15 @@ void Environnement::setRobot(Robot* robotPtr, Vecteur2 positionRobotRepereFixe) 
     m_robotPtr = robotPtr;
 
     m_robotDecallage = positionRobotRepereFixe - m_robotPtr->getPosition();
+}
+
+bool Environnement::deplacementValide(Vecteur2 positionRobotRepereMobile) const {
+    if (!m_robotPtr) {
+        return false;
+    }
+
+    Vecteur2 position = m_robotDecallage + positionRobotRepereMobile;
+    TypeCase type = m_carte.lireCase(position);
+    bool caseLibre = (type == TypeCase::LIBRE);
+    return caseLibre;
 }

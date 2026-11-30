@@ -93,8 +93,8 @@ void Grille<T>::ecrireCases(Vecteur2 position1, Vecteur2 position2, T nouvelleVa
         );
     
 
-    for (auto iterateurY = m_contenu.begin() + position1.y - m_positionMin.y ; iterateurY != m_contenu.end() + position2.y - m_positionMax.y; iterateurY++) {
-        std::fill(iterateurY->begin() + position1.x - m_positionMin.x, iterateurY->end() + position2.x - m_positionMax.x, nouvelleValeur);
+    for (auto iterateurY = m_contenu.begin() + (position1.y - m_positionMin.y); iterateurY != m_contenu.end() + (position2.y - m_positionMax.y); iterateurY++) {
+        std::fill(iterateurY->begin() + (position1.x - m_positionMin.x), iterateurY->end() + (position2.x - m_positionMax.x), nouvelleValeur);
     }
 }
 

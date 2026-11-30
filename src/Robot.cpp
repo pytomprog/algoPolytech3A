@@ -12,6 +12,14 @@ const Vecteur2& Robot::getPosition() const{
     return m_position;
 }
 
+void Robot::deplacer(Vecteur2 deplacement) {
+    Vecteur2 nouvellePosition = m_position + deplacement;
+    if (m_environnement.deplacementValide(nouvellePosition)) {
+        m_carteConnaissance.ecrireCase(nouvellePosition, TypeCase::LIBRE);
+        m_position = nouvellePosition;
+    }
+}
+
 void Robot::afficherCarteConnaissance() const {
      // Récupération de la chaine de caractères de la carte de connaissance
     std::ostringstream oss;
