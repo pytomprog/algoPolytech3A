@@ -14,7 +14,7 @@ public:
     Robot(const Environnement& environnement);
 
     const Vecteur2& getPosition() const;
-    void deplacer(Vecteur2 deplacement);
+    void deplacer(Vecteur2 direction, unsigned int nombreCases);
     void afficherCarteConnaissance() const;
 };
 

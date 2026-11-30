@@ -12,9 +12,22 @@ const Vecteur2& Robot::getPosition() const{
     return m_position;
 }
 
-void Robot::deplacer(Vecteur2 deplacement) {
-    Vecteur2 nouvellePosition = m_position + deplacement;
-    if (m_environnement.deplacementValide(nouvellePosition)) {
+void Robot::deplacer(Vecteur2 direction, unsigned int nombreCases) {
+    // un pas à la fois sur un seul axe
+    bool directionHorizontale = (direction.x == -1 || direction.x == 1) && direction.y == 0;
+    bool directionVerticale = (direction.y == -1 || direction.y == 1) && direction.x == 0;
+    if (!directionHorizontale && !directionVerticale) {
+        return;
+    }
+
+    for (unsigned int pas = 0; pas < nombreCases; ++pas) {
+        Vecteur2 nouvellePosition = m_position + direction;
+        // si la prochaine case est bloquée on s'arrête ici
+        if (!m_environnement.deplacementValide(nouvellePosition)) {
+            break;
+        }
+
+        // on garde en mémoire la case où on vient d'arriver
         m_carteConnaissance.ecrireCase(nouvellePosition, TypeCase::LIBRE);
         m_position = nouvellePosition;
     }

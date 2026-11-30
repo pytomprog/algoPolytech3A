@@ -8,8 +8,8 @@ int main() {
     Robot robot(environnement);
     environnement.setRobot(&robot, Vecteur2(1, 1));
 
-    Vecteur2 deplacement(2, 1); // (droite, haut)
-    robot.deplacer(deplacement);
+    robot.deplacer(Vecteur2(0, 1), 1); // x y
+    robot.deplacer(Vecteur2(1, 0), 1); // Le mur bloque le troisième pas
 
     environnement.afficherCarte();
     std::cout << std::endl;
