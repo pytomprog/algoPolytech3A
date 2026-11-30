@@ -3,6 +3,7 @@
 
 #include "Vecteur2.hpp"
 
+#include <algorithm>
 #include <concepts>
 #include <iostream>
 #include <vector>
@@ -15,20 +16,26 @@ concept Affichable = requires(std::ostream& os, T& t) {
 template <Affichable T>
 class Grille {
 private:
-    unsigned int m_longueur;
-    unsigned int m_hauteur;
-    T m_valeurParDefaut;
+    Vecteur2 m_positionMin; // Position du coin inférieur gauche du contenu de la grille
+    Vecteur2 m_positionMax; // Position du coin supérieur droit du contenu de la grille
+    Vecteur2 m_taille;
+    T m_valeurParDefaut; // Valeur par défaut du contenu de la grille
     std::vector<std::vector<T>> m_contenu;
 
 public:
     Grille();
-    Grille(unsigned int longueur, unsigned int hauteur, T valeurParDefaut);
+    Grille(Vecteur2 positionMin, Vecteur2 positionMax, T valeurParDefaut);
     
     void afficher(std::ostream& os = std::cout) const;
+    Vecteur2 getPositionMin() const;
+    Vecteur2 getPositionMax() const;
+    Vecteur2 getTaille() const;
     unsigned int getLongueur() const;
     unsigned int getHauteur() const;
-    void ecrireCase(Vecteur2 position, T nouvelleValeur);
     T lireCase(Vecteur2 position) const;
+    void ecrireCase(Vecteur2 position, T nouvelleValeur);
+    void ecrireCases(Vecteur2 position1, Vecteur2 position2, T nouvelleValeur);
+    void agrandir(Vecteur2 nouvellePositionMin, Vecteur2 nouvellePositionMax);
 };
 
 #include "Grille.tpp"

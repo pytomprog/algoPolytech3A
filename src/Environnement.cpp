@@ -12,14 +12,11 @@ Environnement::Environnement() {
 
 void Environnement::genererCarte() {
     unsigned int longueur = 7, hauteur = 5;
-    m_carte = Grille<TypeCase>(longueur, hauteur, TypeCase::LIBRE);
-    for (int y = 0; y < hauteur; y++) {
-        for (int x = 0; x < longueur; x++) {
-            if (x == 0 || x == longueur - 1 || y == 0 || y == hauteur - 1) {
-                m_carte.ecrireCase(Vecteur2(x, y), TypeCase::MUR);
-            }
-        }
-    }
+    m_carte = Grille<TypeCase>(Vecteur2(0, 0), Vecteur2(longueur-1, hauteur-1), TypeCase::LIBRE);
+    m_carte.ecrireCases(Vecteur2(0, 0), Vecteur2(longueur-1, 0), TypeCase::MUR);
+    m_carte.ecrireCases(Vecteur2(0, hauteur-1), Vecteur2(longueur-1, hauteur-1), TypeCase::MUR);
+    m_carte.ecrireCases(Vecteur2(0, 1), Vecteur2(0, hauteur-2), TypeCase::MUR);
+    m_carte.ecrireCases(Vecteur2(longueur-1, 1), Vecteur2(longueur-1, hauteur-2), TypeCase::MUR);
     m_carte.ecrireCase(Vecteur2(2, 2), TypeCase::MUR);
     m_carte.ecrireCase(Vecteur2(4, 3), TypeCase::MUR);
 }
