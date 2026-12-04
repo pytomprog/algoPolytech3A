@@ -21,6 +21,7 @@ public:
     Environnement();
     void afficherCarte() const;
     void setRobot(Robot* robotPtr, Vecteur2 positionRobotRepereFixe);
+    TypeCase observerCase(Vecteur2 decalage) const;
     bool deplacementValide(Vecteur2 positionRobotRepereMobile) const;
 };
 

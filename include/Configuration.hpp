@@ -6,7 +6,8 @@
 enum class TypeCase {
     LIBRE,
     MUR,
-    INCONNU
+    INCONNU,
+    VICTIME
 };
 
 std::ostream& operator<<(std::ostream& os, TypeCase type);

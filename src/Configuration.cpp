@@ -8,6 +8,8 @@ std::ostream& operator<<(std::ostream& os, TypeCase type) {
         return os << '#';
     case TypeCase::INCONNU:
         return os << 'i';
+    case TypeCase::VICTIME:
+        return os << 'V';
     default:
         return os;
     };

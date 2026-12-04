@@ -2,6 +2,7 @@
 
 #include "Robot.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <sstream>
 
@@ -46,6 +47,21 @@ void Environnement::setRobot(Robot* robotPtr, Vecteur2 positionRobotRepereFixe) 
     m_robotPtr = robotPtr;
 
     m_robotDecallage = positionRobotRepereFixe - m_robotPtr->getPosition();
+    m_robotPtr->observerAlentours();
+}
+
+TypeCase Environnement::observerCase(Vecteur2 decalage) const {
+    if (!m_robotPtr || decalage.x < -1 || decalage.x > 1 || decalage.y < -1 || decalage.y > 1) {
+        return TypeCase::INCONNU;
+    }
+
+    Vecteur2 centre = m_robotDecallage + m_robotPtr->getPosition();
+    Vecteur2 caseVue = centre + decalage;
+    // on cherche une victime seulement sur la case que le robot regarde
+    if (std::find(m_positionVictimes.begin(), m_positionVictimes.end(), caseVue) != m_positionVictimes.end()) {
+        return TypeCase::VICTIME;
+    }
+    return m_carte.lireCase(caseVue);
 }
 
 bool Environnement::deplacementValide(Vecteur2 positionRobotRepereMobile) const {
