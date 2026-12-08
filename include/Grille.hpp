@@ -21,10 +21,11 @@ private:
     Vecteur2 m_taille;
     T m_valeurParDefaut; // Valeur par défaut du contenu de la grille
     std::vector<std::vector<T>> m_contenu;
+    int m_marge; // Nombre de colonnes ou de lignes qu'il faut ajouter en plus lors d'un redimensionnement automatique avec la valeur par défaut 
 
 public:
     Grille();
-    Grille(Vecteur2 positionMin, Vecteur2 positionMax, T valeurParDefaut);
+    Grille(Vecteur2 positionMin, Vecteur2 positionMax, T valeurParDefaut, int marge = 0);
     
     void afficher(std::ostream& os = std::cout) const;
     Vecteur2 getPositionMin() const;
