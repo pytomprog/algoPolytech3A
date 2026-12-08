@@ -20,7 +20,7 @@ void Environnement::genererCarte() {
 }
 
 void Environnement::genererVictimes() {
-    m_positionVictimes.push_back(Vecteur2(4, 2));
+    m_positionVictimes.emplace(Vecteur2(4, 2));
 }
 
 void Environnement::afficherCarte() const {
@@ -30,7 +30,8 @@ void Environnement::afficherCarte() const {
     std::string carteString = oss.str();
 
     // Ajout des victimes
-    for (const auto& positionVictime: m_positionVictimes) {
+    for (auto positionVictime: m_positionVictimes) {
+        positionVictime = positionVictime - m_carte.getPositionMin();
         carteString[(2*m_carte.getLongueur()+1)*(m_carte.getHauteur()-1-positionVictime.y) + 2*positionVictime.x] = 'V';
     }
 
@@ -47,21 +48,29 @@ void Environnement::setRobot(Robot* robotPtr, Vecteur2 positionRobotRepereFixe) 
     m_robotPtr = robotPtr;
 
     m_robotDecallage = positionRobotRepereFixe - m_robotPtr->getPosition();
-    m_robotPtr->observerAlentours();
 }
 
-TypeCase Environnement::observerCase(Vecteur2 decalage) const {
-    if (!m_robotPtr || decalage.x < -1 || decalage.x > 1 || decalage.y < -1 || decalage.y > 1) {
-        return TypeCase::INCONNU;
+void Environnement::observationsRobot(Grille<TypeCase>& casesProches, std::unordered_set<Vecteur2>& victimesProches) {
+    int distanceObservation = 1;
+    
+    casesProches = Grille<TypeCase>(Vecteur2(-1, -1), Vecteur2(1, 1), TypeCase::INCONNU);
+    Vecteur2 centre = m_robotDecallage + m_robotPtr->getPosition();
+    for (int dy = -distanceObservation; dy <= distanceObservation; ++dy) {
+        for (int dx = -distanceObservation; dx <= distanceObservation; ++dx) {
+            casesProches.ecrireCase(Vecteur2(dx, dy), m_carte.lireCase(centre + Vecteur2(dx, dy)));
+        }
     }
 
-    Vecteur2 centre = m_robotDecallage + m_robotPtr->getPosition();
-    Vecteur2 caseVue = centre + decalage;
-    // on cherche une victime seulement sur la case que le robot regarde
-    if (std::find(m_positionVictimes.begin(), m_positionVictimes.end(), caseVue) != m_positionVictimes.end()) {
-        return TypeCase::VICTIME;
+    victimesProches.clear();
+    for (const auto& victime : m_positionVictimes) {
+        if (victime.x >= centre.x - distanceObservation &&
+            victime.x <= centre.x + distanceObservation &&
+            victime.y >= centre.y - distanceObservation &&
+            victime.y <= centre.y + distanceObservation)
+        {
+            victimesProches.insert(victime - m_robotDecallage);
+        }
     }
-    return m_carte.lireCase(caseVue);
 }
 
 bool Environnement::deplacementValide(Vecteur2 positionRobotRepereMobile) const {

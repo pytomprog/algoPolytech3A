@@ -2,11 +2,12 @@ template <Affichable T>
 Grille<T>::Grille() {}
 
 template <Affichable T>
-Grille<T>::Grille(Vecteur2 positionMin, Vecteur2 positionMax, T valeurParDefaut) {
+Grille<T>::Grille(Vecteur2 positionMin, Vecteur2 positionMax, T valeurParDefaut, int marge) {
     m_positionMin = positionMin;
     m_positionMax = positionMax;
     m_taille = positionMax - positionMin + Vecteur2(1, 1);
     m_valeurParDefaut = valeurParDefaut;
+    m_marge = marge;
 
     m_contenu.resize(m_taille.y);
     for (size_t y = 0; y<m_taille.y; y++){
@@ -59,15 +60,15 @@ T Grille<T>::lireCase(Vecteur2 position) const {
 
 template <Affichable T>
 void Grille<T>::ecrireCase(Vecteur2 position, T nouvelleValeur) {
-    if (position.x > m_positionMax.x || position.x < m_positionMin.x  || position.y > m_positionMax.y || position.y < m_positionMin.y)
+    if (position.x + m_marge > m_positionMax.x || position.x - m_marge < m_positionMin.x  || position.y + m_marge > m_positionMax.y || position.y - m_marge < m_positionMin.y)
         agrandir(
             Vecteur2(
-                std::min(m_positionMin.x, position.x),
-                std::min(m_positionMin.y, position.y)
+                std::min(m_positionMin.x, position.x - m_marge),
+                std::min(m_positionMin.y, position.y - m_marge)
             ),
             Vecteur2(
-                std::max(m_positionMax.x, position.x),
-                std::max(m_positionMax.y, position.y)
+                std::max(m_positionMax.x, position.x + m_marge),
+                std::max(m_positionMax.y, position.y + m_marge)
             )
         );
 
@@ -80,15 +81,15 @@ void Grille<T>::ecrireCases(Vecteur2 position1, Vecteur2 position2, T nouvelleVa
         throw std::invalid_argument("postion1 doit être en bas à droite par rapport à position 2");
     }
 
-    if (position2.x > m_positionMax.x || position1.x < m_positionMin.x  || position2.y > m_positionMax.y || position1.y < m_positionMin.y)
+    if (position2.x + m_marge > m_positionMax.x || position1.x - m_marge < m_positionMin.x  || position2.y + m_marge > m_positionMax.y || position1.y - m_marge < m_positionMin.y)
         agrandir(
             Vecteur2(
-                std::min(m_positionMin.x, position1.x),
-                std::min(m_positionMin.y, position1.y)
+                std::min(m_positionMin.x, position1.x - m_marge),
+                std::min(m_positionMin.y, position1.y - m_marge)
             ),
             Vecteur2(
-                std::max(m_positionMax.x, position2.x),
-                std::max(m_positionMax.y, position2.y)
+                std::max(m_positionMax.x, position2.x + m_marge),
+                std::max(m_positionMax.y, position2.y + m_marge)
             )
         );
     
