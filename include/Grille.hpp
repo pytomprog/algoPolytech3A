@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <concepts>
 #include <iostream>
+#include <functional>
 #include <vector>
 
 template <typename T>
@@ -27,7 +28,7 @@ public:
     Grille();
     Grille(Vecteur2 positionMin, Vecteur2 positionMax, T valeurParDefaut, int marge = 0);
     
-    void afficher(std::ostream& os = std::cout) const;
+    void afficher(std::ostream& os = std::cout, std::function<std::string(T)> displayFunc = nullptr) const;
     Vecteur2 getPositionMin() const;
     Vecteur2 getPositionMax() const;
     Vecteur2 getTaille() const;

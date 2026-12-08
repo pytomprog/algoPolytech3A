@@ -16,10 +16,14 @@ Grille<T>::Grille(Vecteur2 positionMin, Vecteur2 positionMax, T valeurParDefaut,
 }
 
 template <Affichable T>
-void Grille<T>::afficher(std::ostream& os) const {
+void Grille<T>::afficher(std::ostream& os, std::function<std::string(T)> displayFunc) const {
     for (size_t yPlusUn = m_taille.y; yPlusUn > 0; yPlusUn--){
         for (size_t x = 0; x < m_taille.x; x++)  {
-            os << m_contenu[yPlusUn-1][x] << " ";
+            if (displayFunc) {
+                os << displayFunc(m_contenu[yPlusUn-1][x]) << " ";
+            } else {
+                os << m_contenu[yPlusUn-1][x] << " ";
+            }
         }
         os << std::endl;
     }

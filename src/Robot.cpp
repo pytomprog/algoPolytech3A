@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdlib>
+#include <limits>
 #include <map>
 #include <sstream>
 #include <stdexcept>
@@ -12,11 +13,21 @@
 Robot::Robot(Environnement& environnement) : m_environnement(environnement){
     m_position = Vecteur2(0, 0);
     m_carteConnaissance = Grille<TypeCase>(m_position, m_position, TypeCase::INCONNU, 1);
+    m_carteVisites = Grille<unsigned int>(m_position, m_position, 0, 0);
     m_carteConnaissance.ecrireCase(m_position, TypeCase::LIBRE);
+    m_compteurDeplacements = 0;
 }
 
 const Vecteur2& Robot::getPosition() const{
     return m_position;
+}
+
+const std::unordered_set<Vecteur2>& Robot::getVictimesConnues() const {
+    return m_victimesConnues;
+}
+
+unsigned int Robot::getCompteurDeplacements() const {
+    return m_compteurDeplacements;
 }
 
 void Robot::observerAlentours() {
@@ -52,6 +63,8 @@ void Robot::deplacer(Vecteur2 direction, unsigned int nombreCases) {
 
         m_position = nouvellePosition;
         observerAlentours();
+        ++m_compteurDeplacements;
+        m_carteVisites.ecrireCase(m_position, m_carteVisites.lireCase(m_position)+1);
     }
 }
 
@@ -164,7 +177,9 @@ std::vector<Vecteur2> Robot::allerVers(Vecteur2 destination, const std::function
 }
 
 void Robot::afficherCarteConnaissance() const {
-     // Récupération de la chaine de caractères de la carte de connaissance
+    std::cout << "Carte de connaissance du robot :" << std::endl;
+
+    // Récupération de la chaine de caractères de la carte de connaissance
     std::ostringstream oss;
     m_carteConnaissance.afficher(oss);
     std::string carteString = oss.str();
@@ -179,6 +194,13 @@ void Robot::afficherCarteConnaissance() const {
     carteString[(2*m_carteConnaissance.getLongueur()+1)*(m_carteConnaissance.getHauteur()-1-(m_position.y-m_carteConnaissance.getPositionMin().y)) + 2*(m_position.x-m_carteConnaissance.getPositionMin().x)] = 'R';
     
     std::cout << carteString;
+}
+
+void Robot::afficherCarteVisites() const {
+    std::cout << "Carte de visites du robot (nombre de fois que le robot est passé pour chaque case) :" << std::endl;
+    m_carteVisites.afficher(std::cout, [](unsigned int valeur) {
+        return (valeur > 0 ? std::to_string(valeur) : " ");
+    });
 }
 
 std::array<Vecteur2, 4> DIRECTIONS = {
@@ -213,7 +235,7 @@ bool Robot::estFrontiere(Vecteur2 caseATester) const {
     });
 }
 
-std::unordered_set<Vecteur2> Robot::determinerFrontieres() {
+void Robot::determinerFrontieres() {
     Vecteur2 caseDepart = m_position;
     if (m_carteConnaissance.lireCase(caseDepart) != TypeCase::LIBRE)
         throw std::runtime_error("La case de départ doit être libre");
@@ -221,8 +243,8 @@ std::unordered_set<Vecteur2> Robot::determinerFrontieres() {
     std::queue<Vecteur2> fileCarte;
     fileCarte.push(caseDepart);
     std::unordered_set<Vecteur2> ajoutees = { caseDepart };
-    std::unordered_set<Vecteur2> affectees;
-    std::unordered_set<Vecteur2> frontieres;
+    m_affectees.clear();
+    m_frontieres.clear();
     
     while (!fileCarte.empty()) {
         Vecteur2 caseActuelle = fileCarte.front();
@@ -231,15 +253,54 @@ std::unordered_set<Vecteur2> Robot::determinerFrontieres() {
             if (m_carteConnaissance.lireCase(voisine) == TypeCase::LIBRE && !ajoutees.contains(voisine)) {
                 ajoutees.insert(voisine);
                 fileCarte.push(voisine);
-            } else if (estFrontiere(voisine) && !affectees.contains(voisine)) {
-                // TODO : Modify code bellow
-                affectees.insert(voisine);
-                frontieres.insert(voisine);
+            } else if (estFrontiere(voisine) && !m_affectees.contains(voisine)) {
+                m_frontieres.emplace_back(std::move(extraireGroupeFrontiere(voisine)));
             }
         }
     }
 
-    std::cout << "Frontières : " << frontieres.size() << std::endl;
+    /*std::cout << m_frontieres.size() << " frontières :" << std::endl;
+    for (const auto& frontiere : m_frontieres)
+        std::cout << " - " << frontiere.size() << std::endl;*/
+}
 
-    return std::move(frontieres);
+std::vector<Vecteur2> Robot::extraireGroupeFrontiere(Vecteur2 caseDepartGroupe) {
+    std::queue<Vecteur2> fileFrontiere;
+    fileFrontiere.push(caseDepartGroupe);
+    std::vector<Vecteur2> groupe = { caseDepartGroupe };
+    m_affectees.insert(caseDepartGroupe);
+
+    while (!fileFrontiere.empty()) {
+        Vecteur2 caseActuelle = fileFrontiere.front();
+        fileFrontiere.pop();
+        for (const auto& voisine : getCasesVoisines(caseActuelle)) {
+            if (estFrontiere(voisine) && !m_affectees.contains(voisine)) {
+                m_affectees.insert(voisine);
+                groupe.push_back(voisine);
+                fileFrontiere.push(voisine);
+            }
+        }
+    }
+
+    return groupe;
+}
+
+bool Robot::choisirDestination(Vecteur2& destination) {
+    determinerFrontieres();
+    if (m_frontieres.size() == 0) // Aucune frontière donc aucune destination
+        return false;
+
+    unsigned int meilleureDistance = std::numeric_limits<unsigned int>::max();
+    for (const auto& frontiere : m_frontieres) {
+        for (const auto& caseFrontiere : frontiere) {
+            Vecteur2 differencePosition = caseFrontiere - m_position;
+            unsigned int distance = std::abs(differencePosition.x) + std::abs(differencePosition.y);// Distance de Manhattan
+            if (distance < meilleureDistance) {
+                meilleureDistance = distance;
+                destination = caseFrontiere;
+            }
+        }
+    }
+
+    return true;
 }
